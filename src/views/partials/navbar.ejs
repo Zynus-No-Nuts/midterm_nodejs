@@ -1,0 +1,45 @@
+<nav class="sticky top-0 z-40 border-b border-amber-100/80 bg-white/80 backdrop-blur">
+  <div class="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+    <a href="/" class="inline-flex items-center gap-2 text-slate-900" aria-label="Về trang chủ">
+      <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
+        <i class="bi bi-wallet2"></i>
+      </span>
+      <span class="font-display text-lg font-bold tracking-tight">Chi Tiêu Cá Nhân</span>
+    </a>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <% if (user) { %>
+        <a href="/app"
+          class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700">
+          <i class="bi bi-calendar3"></i> Lịch
+        </a>
+        <a href="/app/expenses/create"
+          class="inline-flex items-center gap-2 rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-600">
+          <i class="bi bi-plus-circle"></i> Thêm mới
+        </a>
+
+        <div class="hidden items-center gap-2 rounded-full border border-slate-200 bg-white px-2 py-1 sm:inline-flex">
+          <img src="<%= user.avatar || '/images/default-avatar.png' %>" alt="avatar"
+            class="h-8 w-8 rounded-full object-cover ring-1 ring-slate-200" />
+          <span class="max-w-28 truncate text-sm font-medium text-slate-700">
+            <%= user.name %>
+          </span>
+          <a href="/auth/logout"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
+            title="Đăng xuất">
+            <i class="bi bi-box-arrow-right"></i>
+          </a>
+        </div>
+        <% } else { %>
+          <a href="/auth/login"
+            class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700">
+            <i class="bi bi-door-open"></i> Đăng nhập
+          </a>
+          <a href="/auth/register"
+            class="inline-flex items-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">
+            Đăng ký
+          </a>
+          <% } %>
+    </div>
+  </div>
+</nav>

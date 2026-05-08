@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <%- include('./head', { title: 'Lỗi' }) %>
+</head>
+
+<body
+  class="flex min-h-screen items-center justify-center bg-gradient-to-br from-rose-50 via-orange-50 to-white px-4 font-body text-slate-800">
+  <div
+    class="w-full max-w-xl rounded-3xl border border-white/80 bg-white/90 p-8 text-center shadow-xl shadow-rose-100/50 backdrop-blur">
+    <h1 class="font-display text-5xl font-bold text-rose-600">Lỗi hệ thống</h1>
+    <p class="mt-4 text-sm text-slate-600">
+      <%= message %>
+    </p>
+    <a href="/"
+      class="mt-6 inline-flex rounded-full bg-amber-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-amber-600">Về
+      trang chủ</a>
+  </div>
+</body>
+
+</html>

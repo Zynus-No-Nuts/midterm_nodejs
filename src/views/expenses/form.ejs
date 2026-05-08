@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <%- include('../partials/head', { title, useLegacyCss: true }) %>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-white font-body text-slate-800">
+  <%- include('../partials/navbar') %>
+
+    <main class="main-content mx-auto w-full max-w-5xl px-4 pb-8 pt-8 sm:px-6">
+      <div class="form-page">
+        <div
+          class="form-card rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-xl shadow-amber-100/60 backdrop-blur sm:p-7">
+          <div class="form-card-header">
+            <a href="/app" class="back-btn"><i class="bi bi-arrow-left"></i></a>
+            <h2 class="form-card-title">
+              <i class="bi bi-<%= expense ? 'pencil' : 'plus-circle' %>"></i>
+              <%= title %>
+            </h2>
+          </div>
+
+          <% if (error) { %>
+            <div class="alert alert-error">
+              <i class="bi bi-exclamation-circle"></i>
+              <%= error %>
+            </div>
+            <% } %>
+
+              <form action="/app/expenses<%= expense ? '/' + expense._id + '?_method=PUT' : '' %>" method="POST"
+                class="expense-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="bi bi-cash"></i> Số tiền (VNĐ) <span class="required">*</span>
+                    </label>
+                    <input type="number" name="amount" class="form-input" placeholder="100,000" min="1"
+                      value="<%= values.amount || '' %>" required />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="bi bi-calendar3"></i> Ngày <span class="required">*</span>
+                    </label>
+                    <input type="date" name="date" class="form-input"
+                      value="<%= values.date ? new Date(values.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0] %>"
+                      required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">
+                    <i class="bi bi-chat-text"></i> Lý do chi tiêu <span class="required">*</span>
+                  </label>
+                  <input type="text" name="reason" class="form-input" placeholder="Ví dụ: Ăn trưa với đồng nghiệp"
+                    value="<%= values.reason || '' %>" required />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">
+                    <i class="bi bi-tag"></i> Danh mục <span class="required">*</span>
+                  </label>
+                  <div class="category-grid">
+                    <% CATEGORIES.forEach(cat=> { %>
+                      <label class="cat-radio-label">
+                        <input type="radio" name="category" value="<%= cat %>" <%=(values.category || 'Khác' )===cat
+                          ? 'checked' : '' %>
+                        />
+                        <span class="cat-radio-btn">
+                          <%= cat %>
+                        </span>
+                      </label>
+                      <% }) %>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">
+                    <i class="bi bi-sticky"></i> Ghi chú (tùy chọn)
+                  </label>
+                  <textarea name="note" class="form-input form-textarea" placeholder="Thêm ghi chú nếu cần..."
+                    rows="3"><%= values.note || '' %></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <a href="/app" class="btn-secondary">
+                    <i class="bi bi-x"></i> Hủy
+                  </a>
+                  <button type="submit" class="btn-primary">
+                    <i class="bi bi-<%= expense ? 'check-lg' : 'plus-lg' %>"></i>
+                    <%= expense ? 'Cập nhật' : 'Thêm chi tiêu' %>
+                  </button>
+                </div>
+              </form>
+
+              <% if (expense) { %>
+                <div class="danger-zone">
+                  <p class="danger-label">Vùng nguy hiểm</p>
+                  <form action="/app/expenses/<%= expense._id %>?_method=DELETE" method="POST">
+                    <button type="submit" class="btn-danger"
+                      onclick="return confirm('Bạn có chắc muốn xóa chi tiêu này?')">
+                      <i class="bi bi-trash"></i> Xóa chi tiêu này
+                    </button>
+                  </form>
+                </div>
+                <% } %>
+        </div>
+
+        <!-- Amount preview -->
+        <div class="amount-preview" id="amountPreview">
+          <div class="preview-label">Số tiền</div>
+          <div class="preview-value" id="previewValue">0 ₫</div>
+        </div>
+      </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+      <script src="/javascripts/main.js"></script>
+</body>
+
+</html>

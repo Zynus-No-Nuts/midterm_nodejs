@@ -1,0 +1,144 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <%- include('../partials/head', { title }) %>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-white font-body text-slate-800">
+  <%- include('../partials/navbar') %>
+
+    <main class="mx-auto w-full max-w-6xl px-4 pb-8 pt-10 sm:px-6">
+      <section class="grid gap-8 lg:grid-cols-2 lg:items-center">
+        <div>
+          <p
+            class="mb-3 inline-flex items-center rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-brand-700">
+            Chi tiêu thông minh mỗi ngày
+          </p>
+          <h1 class="font-display text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
+            Nhìn toàn cảnh ví tiền, quyết định tự tin hơn.
+          </h1>
+          <p class="mt-5 max-w-xl text-base text-slate-600 sm:text-lg">
+            Lịch chi tiêu trực quan giúp bạn ghi lại mọi khoản trong vài giây, theo dõi xu hướng
+            và phát hiện danh mục đang vượt ngân sách.
+          </p>
+
+          <div class="mt-7 flex flex-wrap gap-3">
+            <% if (isAuthenticated) { %>
+              <a href="/app"
+                class="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600">
+                <i class="bi bi-calendar3"></i> Vào lịch chi tiêu
+              </a>
+              <a href="/app/expenses/create"
+                class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-5 py-3 text-sm font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-50">
+                <i class="bi bi-plus-circle"></i> Thêm khoản mới
+              </a>
+              <% } else { %>
+                <a href="/auth/login"
+                  class="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600">
+                  <i class="bi bi-play"></i> Bắt đầu ngay
+                </a>
+                <a href="/auth/register"
+                  class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-700">
+                  Tạo tài khoản
+                </a>
+                <% } %>
+          </div>
+        </div>
+
+        <div
+          class="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-xl shadow-amber-100/50 backdrop-blur sm:p-7">
+          <header class="mb-5 flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                <%= previewData.monthLabel %>
+              </p>
+              <h3 class="mt-1 font-display text-2xl font-bold text-slate-900">Điểm cân bằng chi tiêu</h3>
+            </div>
+            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <%= previewData.statusText %>
+            </span>
+          </header>
+
+          <ul class="space-y-2">
+            <% if (isAuthenticated && previewData.topCategories.length) { %>
+              <% previewData.topCategories.forEach((item)=> { %>
+                <li class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
+                  <span class="font-medium text-slate-700">
+                    <%= item.category %>
+                  </span>
+                  <strong class="text-slate-900">
+                    <%= item.totalText %>
+                  </strong>
+                </li>
+                <% }) %>
+                  <% } else { %>
+                    <li class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3"><span>Ăn
+                        uống</span><strong>--</strong></li>
+                    <li class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3"><span>Di
+                        chuyển</span><strong>--</strong></li>
+                    <li class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3"><span>Giải
+                        trí</span><strong>--</strong></li>
+                    <% } %>
+          </ul>
+
+          <footer class="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-600">
+            <p>
+              <%= previewData.summaryText %>
+            </p>
+            <% if (isAuthenticated) { %>
+              <a href="<%= previewData.calendarLink %>"
+                class="mt-3 inline-flex items-center gap-2 font-semibold text-brand-700 hover:text-brand-600">
+                <i class="bi bi-calendar3"></i> Mở bảng chi tiêu
+              </a>
+              <% } %>
+          </footer>
+        </div>
+      </section>
+
+      <section class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <i class="bi bi-calendar4-week text-2xl text-brand-600"></i>
+          <h3 class="mt-3 font-display text-xl font-semibold text-slate-900">Lịch chi tiết</h3>
+          <p class="mt-2 text-sm text-slate-600">Theo dõi từng ngày với trạng thái màu sắc rõ ràng và tổng hợp nhanh
+            ngay trên ô.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <i class="bi bi-shield-check text-2xl text-brand-600"></i>
+          <h3 class="mt-3 font-display text-xl font-semibold text-slate-900">Bảo mật đăng nhập</h3>
+          <p class="mt-2 text-sm text-slate-600">JWT + bcrypt đảm bảo dữ liệu của bạn luôn được bảo vệ khi thêm chi
+            tiêu.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2 lg:col-span-1">
+          <i class="bi bi-graph-up-arrow text-2xl text-brand-600"></i>
+          <h3 class="mt-3 font-display text-xl font-semibold text-slate-900">Thống kê tức thì</h3>
+          <p class="mt-2 text-sm text-slate-600">Nắm được tổng tháng và danh mục tốn kém nhất để điều chỉnh kịp thời.
+          </p>
+        </article>
+      </section>
+
+      <% if (!isAuthenticated) { %>
+        <section
+          class="mt-10 flex flex-col gap-5 rounded-3xl bg-slate-900 p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div>
+            <h2 class="font-display text-2xl font-semibold">Sẵn sàng kiểm soát ví tiền?</h2>
+            <p class="mt-2 text-sm text-slate-300">Vào lịch để xem dữ liệu hiện có hoặc đăng nhập khi cần thêm chi tiêu
+              mới.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a href="/app"
+              class="rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">Xem
+              lịch</a>
+            <a href="/auth/login"
+              class="rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600">Đăng
+              nhập</a>
+          </div>
+        </section>
+        <% } %>
+    </main>
+
+    <%- include('../partials/footer') %>
+      <script src="/javascripts/main.js"></script>
+</body>
+
+</html>

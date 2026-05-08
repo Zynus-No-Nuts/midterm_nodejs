@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <%- include('../partials/head', { title, useLegacyCss: true }) %>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-white font-body text-slate-800" data-current-year="<%= year %>" data-current-month="<%= month %>">
+  <%- include('../partials/navbar') %>
+
+    <main class="main-content mx-auto w-full max-w-6xl px-4 pb-8 pt-8 sm:px-6">
+      <!-- Header Stats -->
+      <div class="page-header">
+        <div class="month-nav">
+          <a href="/app?year=<%= prevMonth.year %>&month=<%= prevMonth.month %>" class="month-btn">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+          <div class="month-title">
+            <h2>
+              <%= monthName %>
+            </h2>
+            <span class="year-label">
+              <%= year %>
+            </span>
+          </div>
+          <a href="/app?year=<%= nextMonth.year %>&month=<%= nextMonth.month %>" class="month-btn">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-card stat-total">
+            <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Tổng chi tiêu tháng</span>
+              <span class="stat-value">
+                <%= formatCurrency(totalMonth) %>
+              </span>
+            </div>
+          </div>
+
+          <% if (categoryTotals.length> 0) { %>
+            <div class="stat-card stat-top">
+              <div class="stat-icon"><i class="bi bi-bar-chart"></i></div>
+              <div class="stat-info">
+                <span class="stat-label">Danh mục nhiều nhất</span>
+                <span class="stat-value">
+                  <%= categoryTotals[0]._id %>
+                </span>
+              </div>
+            </div>
+            <% } %>
+
+              <a href="/app/expenses/create" class="btn-add-float">
+                <i class="bi bi-plus-lg"></i>
+                <span>Thêm chi tiêu</span>
+              </a>
+        </div>
+      </div>
+
+      <!-- Calendar Grid -->
+      <div class="calendar-wrapper">
+        <!-- Day headers -->
+        <div class="calendar-header-row">
+          <% ['CN', 'T2' , 'T3' , 'T4' , 'T5' , 'T6' , 'T7' ].forEach(d=> { %>
+            <div class="cal-day-label">
+              <%= d %>
+            </div>
+            <% }) %>
+        </div>
+
+        <!-- Calendar cells -->
+        <div class="calendar-grid">
+          <!-- Empty cells before first day -->
+          <% for(let i=0; i < firstDay; i++) { %>
+            <div class="cal-cell cal-empty"></div>
+            <% } %>
+
+              <% for(let d=1; d <=daysInMonth; d++) { %>
+                <% const dayExpenses=expensesByDay[d] || []; const dayTotal=dayExpenses.reduce((sum, e)=> sum +
+                  e.amount, 0);
+                  const isToday = isCurrentMonth && d === today;
+                  %>
+                  <div
+                    class="cal-cell cal-cell-clickable <%= isToday ? 'cal-today' : '' %> <%= dayExpenses.length > 0 ? 'cal-has-data' : '' %>"
+                    data-day="<%= d %>">
+                    <div class="cal-date-row">
+                      <span class="cal-date-num <%= isToday ? 'today-num' : '' %>">
+                        <%= d %>
+                      </span>
+                      <% if (dayExpenses.length> 0) { %>
+                        <span class="cal-count">
+                          <%= dayExpenses.length %>
+                        </span>
+                        <% } %>
+                    </div>
+
+                    <% if (dayTotal> 0) { %>
+                      <div class="cal-day-total">
+                        <%= formatCurrency(dayTotal) %>
+                      </div>
+                      <% } %>
+
+                        <div class="cal-expenses-list">
+                          <% dayExpenses.slice(0, 2).forEach(exp=> { %>
+                            <div class="cal-expense-item">
+                              <span class="cal-exp-dot"></span>
+                              <span class="cal-exp-reason">
+                                <%= exp.reason %>
+                              </span>
+                              <span class="cal-exp-amount">
+                                <%= formatCurrency(exp.amount) %>
+                              </span>
+                            </div>
+                            <% }) %>
+                              <% if (dayExpenses.length> 2) { %>
+                                <div class="cal-more">+<%= dayExpenses.length - 2 %> mục khác</div>
+                                <% } %>
+                        </div>
+
+                        <div class="cal-actions">
+                          <button class="cal-action-view" type="button" data-day="<%= d %>"
+                            title="Chi tiết">
+                            <i class="bi bi-list"></i>
+                          </button>
+                          <button class="cal-action-add" type="button" data-day="<%= d %>"
+                            title="Thêm">
+                            <i class="bi bi-plus"></i>
+                          </button>
+                        </div>
+                  </div>
+                  <% } %>
+        </div>
+      </div>
+
+      <!-- Day Detail Modal -->
+      <div id="dayDetailModal" class="modal-overlay" onclick="closeDayDetail(event)">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h3 id="modalTitle">Chi tiết ngày</h3>
+            <div class="modal-header-actions">
+              <button class="btn-secondary btn-sm" type="button" onclick="openInlineAddFromDetail()"><i
+                  class="bi bi-plus-lg"></i> Thêm</button>
+              <button class="modal-close" onclick="closeDayDetailDirect()"><i class="bi bi-x-lg"></i></button>
+            </div>
+          </div>
+          <div id="modalBody" class="modal-body"></div>
+        </div>
+      </div>
+
+      <!-- Quick Add Modal -->
+      <div id="quickAddModal" class="modal-overlay" onclick="closeQuickAdd(event)">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h3 id="quickAddTitle">Thêm chi tiêu</h3>
+            <button class="modal-close" onclick="closeQuickAddDirect()"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="modal-body">
+            <form id="quickAddForm" class="expense-form" method="POST" action="/app/expenses">
+              <input type="hidden" name="date" id="quickAddDate" />
+              <div class="form-group">
+                <label class="form-label"><i class="bi bi-cash"></i> Số tiền (VNĐ)</label>
+                <input type="number" name="amount" class="form-input" min="1" placeholder="100,000" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label"><i class="bi bi-chat-text"></i> Lý do</label>
+                <input type="text" name="reason" class="form-input" placeholder="Ví dụ: Cà phê sáng" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label"><i class="bi bi-tag"></i> Danh mục</label>
+                <select name="category" class="form-input" required>
+                  <% CATEGORIES.forEach(cat=> { %>
+                    <option value="<%= cat %>">
+                      <%= cat %>
+                    </option>
+                    <% }) %>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label"><i class="bi bi-sticky"></i> Ghi chú</label>
+                <textarea name="note" class="form-input" rows="2" placeholder="Thông tin thêm (tùy chọn)"></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closeQuickAddDirect()"><i class="bi bi-x"></i>
+                  Hủy</button>
+                <button type="submit" class="btn-primary"><i class="bi bi-plus-lg"></i> Lưu nhanh</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Summary -->
+      <% if (categoryTotals.length> 0) { %>
+        <div class="category-summary rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm">
+          <h3 class="section-title mb-4 font-display text-2xl font-semibold text-slate-900"><i
+              class="bi bi-pie-chart"></i> Phân tích theo danh mục</h3>
+          <div class="category-list">
+            <% categoryTotals.forEach((cat, idx)=> { %>
+              <div class="category-row">
+                <span class="cat-badge cat-<%= idx % 8 %>">
+                  <%= cat._id %>
+                </span>
+                <div class="cat-bar-wrap">
+                  <div class="cat-bar" data-percent="<%= Math.round((cat.total / totalMonth) * 100) %>"></div>
+                </div>
+                <span class="cat-amount">
+                  <%= formatCurrency(cat.total) %>
+                </span>
+                <span class="cat-percent">
+                  <%= Math.round((cat.total / totalMonth) * 100) %>%
+                </span>
+              </div>
+              <% }) %>
+          </div>
+        </div>
+        <% } %>
+    </main>
+
+    <%- include('../partials/footer') %>
+
+      <script id="expenseDataJson" type="application/json"><%- JSON.stringify(expensesByDay) %></script>
+      <script src="/javascripts/main.js"></script>
+</body>
+
+</html>
